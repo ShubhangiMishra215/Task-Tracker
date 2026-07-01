@@ -5,6 +5,9 @@ const command = args[0]
 const commandArgs= args.slice(1)
 
 function loadTasks(){
+    if(!fs.existsSync('tasks.json')){
+        return[]
+    }
     const readArgs = fs.readFileSync('tasks.json','utf8')
     const tasks = JSON.parse(readArgs)    
     return tasks
@@ -31,6 +34,10 @@ function findTaskIndex(tasks,id){
 }
 
 function addTask(description){
+    if (!description) {
+        console.log("Error: Please provide a task description.");
+        return;
+    }
     const tasks = loadTasks();
     const newTask = {
         id:getNextId(tasks),
@@ -45,6 +52,11 @@ function addTask(description){
 }
 
 function listTasks(filterStatus){
+    const validStatuses = ['todo', 'done', 'in-progress'];
+    if (filterStatus && !validStatuses.includes(filterStatus)) {
+        console.log(`Error: Invalid status "${filterStatus}". Use todo, done, or in-progress.`);
+        return;
+    }
     const tasks = loadTasks()
     let tasksToShow;
     if(filterStatus){
@@ -59,6 +71,10 @@ function listTasks(filterStatus){
 }
 
 function markStatus(id, newStatus){
+    if (!id) {
+        console.log("Error: Please provide a id.");
+        return;
+    }
     const tasks = loadTasks();
     const index = findTaskIndex(tasks,id);
     if(index==-1){
@@ -74,10 +90,20 @@ function markStatus(id, newStatus){
 }
 
 function updateTasks(id, newDescription){
+    if (!id) {
+        console.log("Error: Please provide a id.");
+        return;
+    }
+    if (!newDescription) {
+        console.log("Error: Please provide a task description.");
+        return;
+    }
+    
     const tasks = loadTasks();
     const index = findTaskIndex(tasks,id);
     if(index==-1){
         console.log("Task not found");
+        return;
     }
     else{
         tasks[index].description = newDescription
@@ -89,10 +115,15 @@ function updateTasks(id, newDescription){
 }
 
 function deleteTask(id){
+    if (!id) {
+        console.log("Error: Please provide a id.");
+        return;
+    }
     const tasks = loadTasks();
     const index = findTaskIndex(tasks,id);
     if(index==-1){
         console.log("Task not found");
+        return;
     }
     else{
         tasks.splice(index,1)
@@ -101,27 +132,39 @@ function deleteTask(id){
     }
 }
 
+let commandMatched = false;
+
 if(command=="add"){
     addTask(commandArgs[0]);
+    commandMatched=true;
 }
 
 if(command=="list"){
     listTasks(commandArgs[0])
+    commandMatched=true;
 }
 
 if (command == "mark-done") {
   markStatus(commandArgs[0], 'done');
+  commandMatched=true;
 }
 
 if (command == "mark-in-progress") {
   markStatus(commandArgs[0], 'in-progress');
+  commandMatched=true;
 }
 
 if (command == "update") {
   updateTasks(commandArgs[0], commandArgs[1]);
+  commandMatched=true;
 }
 
 if (command == "delete") {
   deleteTask(commandArgs[0]);
+  commandMatched=true;
+}
+
+if (!commandMatched) {
+  console.log(`Error: Unknown command "${command}"`);
 }
 
